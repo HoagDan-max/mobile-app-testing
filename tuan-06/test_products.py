@@ -157,24 +157,27 @@ def test_drag_product_into_cart(driver):
 def test_scroll_products_and_save_element_screenshot(driver):
     before_scroll = _visible_product_titles(driver)
 
-    # Cuộn thẳng xuống cuối danh sách (tối đa 10 lần vuốt cho đến khi kịch sàn)
+    # Cuộn thông minh: Vuốt xuống cho đến khi tìm thấy Text của sản phẩm cuối cùng
     driver.find_element(
         AppiumBy.ANDROID_UIAUTOMATOR,
-        'new UiScrollable(new UiSelector().scrollable(true)).scrollToEnd(10)'
+        'new UiScrollable(new UiSelector().scrollable(true))'
+        '.scrollIntoView(new UiSelector().text("Test.allTheThings() T-Shirt (Red)"))'
     )
 
-    # Chờ danh sách sản phẩm hiển thị các sản phẩm ở cuối trang
+    # Chờ danh sách sản phẩm hiển thị khác với ban đầu (xác nhận đã cuộn)
     WebDriverWait(driver, WAIT_SECONDS).until(
         lambda current_driver: _visible_product_titles(current_driver)
         != before_scroll
     )
 
-    # Lưu ảnh màn hình và ảnh riêng của tiêu đề sản phẩm đang hiển thị.
+    # Lưu ảnh toàn màn hình
     SCREENSHOT_DIR.mkdir(exist_ok=True)
     assert driver.save_screenshot(str(SCREENSHOT_DIR / "products_scrolled.png"))
+    
+    # Định vị tiêu đề sản phẩm vừa cuộn tới và chụp ảnh riêng phần tử đó
     product_title = WebDriverWait(driver, WAIT_SECONDS).until(
         EC.visibility_of_element_located(
-            (AppiumBy.ACCESSIBILITY_ID, "test-Item title")
+            (AppiumBy.XPATH, '//*[@text="Test.allTheThings() T-Shirt (Red)"]')
         )
     )
     assert product_title.screenshot(
